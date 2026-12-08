@@ -91,7 +91,9 @@ curl -X POST "${AGENTCICI_API_BASE%/}/chat-messages" \
 | 导入远程文件 | `POST /files/import` |
 | 申请语音凭证 | `POST /voice-sessions?scene=voice-asr` |
 
-`POST /web/discover` 只返回搜索候选，不抓取正文；请求可包含 `query`、`context`、`maxResults`（1–50）、`maxSearchRequests`（1–5）和 `totalTimeoutMs`。`POST /web/fetch` 接受 `urls`（1–8个）、`concurrency`（1–4）、`timeoutPerUrlMs`、`maxContentCharsPerUrl` 与 `totalTimeoutMs`，只做严格公共 HTTP/HTTPS 读取，不调用模型或发现新 URL。结果逐 URL 返回最终地址、跳转链、HTTP状态、内容类型、首字节和总耗时、正文/哈希或明确失败阶段；整轮截止时取消未完成子任务并保留已完成结果。两者使用运行 Key 的 `chat` scope、分钟/日调用额度，并要求智能体当前分别绑定 `managed_web_search` 或 `managed_web_extract`。
+`POST /web/discover` 只返回搜索候选，不抓取正文；请求可包含 `query`、`context`、`maxResults`（1–50）、`maxSearchRequests`（1–5）和 `totalTimeoutMs`。`context` 可为字符串或 JSON 对象，对象会序列化为结构化搜索背景；它不得包含密钥、Token等秘密，序列化后最多8000字符，数组、数字等其他类型返回400。
+
+`POST /web/fetch` 接受 `urls`（1–8个）、`concurrency`（1–4）、`timeoutPerUrlMs`、`maxContentCharsPerUrl` 与 `totalTimeoutMs`，只做严格公共 HTTP/HTTPS 读取，不调用模型或发现新 URL。支持 HTML、纯文本和可提取正文的 PDF；扫描型 PDF 不做 OCR，正文不足时返回 `BODY_UNAVAILABLE`。结果逐 URL 返回最终地址、跳转链、HTTP状态、内容类型、首字节和总耗时、正文/哈希或明确失败阶段；整轮截止时取消未完成子任务并保留已完成结果。两者使用运行 Key 的 `chat` scope、分钟/日调用额度，并要求智能体当前分别绑定 `managed_web_search` 或 `managed_web_extract`。
 
 上传接口返回文件 `id` 后，在 `chat-messages.files[].upload_file_id` 中引用。文件类型、大小、模型能力或解析失败都应作为明确错误处理，不要静默忽略附件。
 
@@ -109,6 +111,8 @@ curl -X POST "${AGENTCICI_API_BASE%/}/chat-messages" \
 | 已明确智能体无需当前 CRM 用户会话，例如独立应用的普通对话，或 CRM 内嵌应用中仅由 Web 独立访问 CRM、智能体只做文本处理 | `standard` | 省略整个 `cloudccContext` |
 
 `cloudcc` 请求体携带 `cloudccContext: { accessToken, baseUrl, readPageInfo: false }`，其中 Token 和网关来自当前 CRM 用户会话，`user` 使用宿主给出的当前 CRM 用户标识。服务端验证 Token、网关与 Key 所属租户的 CRM 组织关系，再将该会话用于本次工具调用。Token 只用于鉴权，禁止放进模型 query、metadata、URL 或日志，也不要借用管理凭据或其他用户的 Token。
+
+自 AgentCiCi `2.8.117` 起，CRM 页面网关支持客户自定义域名，不再要求 `.cloudcc.cn` 后缀。`baseUrl` 仍取自宿主 SDK 的当前 CRM 网关，使用 HTTPS、默认或443端口及 `/ccdomaingateway`、`/ccdomaingateway/apisvc` 或 `/lightningapi` 路径；不携带用户名密码、查询参数或 hash。原有组织 `.apis.cloudcc.cn` API 根地址保持兼容；自定义域名不能以任意根路径代替网关路径。本机/IP目标继续拒绝，localhost 开发例外不用于运行用户身份验证。放开域名不跳过当前用户 Token 验证、组织归属及目录权限校验。
 
 **遇到 `cloudcc_context_not_allowed`（HTTP 400）或提示 `cloudccContext is only allowed for cloudcc API keys` 时**，服务端实际解析到了 `standard` Key，同时请求携带了 CRM 上下文。按调用场景排查：
 

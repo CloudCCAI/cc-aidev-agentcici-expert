@@ -1,0 +1,16 @@
+{
+  "name": "agentcici-mobile-host",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:embedded": "vue-cli-service build --target lib --name component-agentcici-mobile-host --dest frontend/build scripts/embedded-entry.js"
+  },
+  "dependencies": {
+    "vue": "2.7.16",
+    "vue-custom-element": "3.3.0"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "5.0.9",
+    "vue-template-compiler": "2.7.16"
+  }
+}

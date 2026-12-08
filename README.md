@@ -11,8 +11,51 @@
 - 创建和撤销智能体运行 Agent API Key，明文仅保存到私密文件。
 - 开发 AI Web 应用，生成 CloudCC 菜单、按钮或全局入口。
 - 准备、校验和提交 AI 应用发布申请包。
+- 配置移动端自定义页面薄容器、SDK上下文传递、移动菜单及详情入口。
 
-当前版本为 `2.1.0`。
+当前版本为 `2.2.0`。
+
+## 2.2.0 更新说明
+
+- 补齐[移动承载完整工程](assets/mobile-embedded/package.json)：组件入口、Web Component注册、应用配置、配套依赖和构建脚本，CLI先创建组件再合并模板，输出CLI可读取的UMD产物。
+- 模板无默认应用代码、服务域名或组织/组件物理ID；通过appCode/sdkUrl接入不同AI应用，支持页面参数覆盖与目标切换时清理旧实例。
+
+## 2.1.9 更新说明
+
+- 新增[移动嵌入指南](references/mobile-embedded.md)和[入口配置指南](references/mobile-entry-configuration.md)，覆盖页面/组件创建绑定、SDK运行上下文与地址、移动菜单和详情按钮配置、发布与分层验收。
+- 允许用户明确要求的移动页面薄容器，业务UI仍使用独立Web；提供无凭据Vue承载/SDK加载模板，标明移动布局分配与应用包安装边界。
+
+## 2.1.8 更新说明
+
+- Agent API Key 改为按调用方复用机器用户：新增 `callerCode`、`callerName`、`grantRun`；省略身份参数时复用智能体默认调用身份，不再每个 Key 新建机器用户。CRM 应用安装建议传 `callerCode: cloudcc-app.<appCode>`。
+
+## 2.1.7 更新说明
+
+- 撤销 Agent API Key 后，平台会自动暂停已无其他有效 Key 或执行绑定的自动创建运行身份，同用途再次签 Key 时自动恢复；管理员手动暂停的身份不会被恢复。
+
+## 2.1.6 更新说明
+
+- AgentCiCi 机器用户业务用途「第三方应用集成」更名为「独立应用集成」，机器类型显示为「独立应用用户」；模板代码、凭据模式、令牌受众与 Semattice 业务数据读写范围不变，机器开发者入驻步骤同步改用新名称。
+
+## 2.1.5 更新说明
+
+- DevAutopilot 机器开发者入驻改为三步：AgentCiCi 机器用户（Semattice 业务数据读写范围）→ Semattice 开发者角色 → DevAutopilot 资源池运行策略；AgentCiCi 开发团队入口下线（INT-045）。
+
+## 2.1.4 更新说明
+
+- AgentCiCi 2.8.117 起支持客户自定义 CRM 网关域名，保留 HTTPS、网关路径和当前用户 Token／组织归属校验；补充运行接口排查边界。
+
+## 2.1.2 更新说明
+
+- MCP 管理新增 `STATIC_BEARER` 凭据模式；凭据只写、加密保存，普通请求头禁止承载 Authorization、Cookie 或 API Key 等认证信息。
+- 企业商业数据预置接入位于“工具 → MCP 服务器”，验证通过后可按租户安装“企业尽调”托管技能；技能工具运行时固定路由到该租户已验证的 MCP 服务器。
+- 管理脚本的 MCP 写入字段新增 `staticCredential`，读取响应只返回 `staticCredentialConfigured` 与 `credentialVersion`，不回显凭据。
+
+## 2.1.1 更新说明
+
+- `/web/discover` 的可选 `context` 同时接受字符串和 JSON 对象；对象按结构化 JSON 搜索背景处理，其他类型或超过8000字符时返回400。
+- `/web/fetch` 新增文本型 PDF 正文提取，仍沿用公共 URL、2 MB 下载上限、逐URL时限和整轮取消边界；扫描件不做 OCR，无法取得足量文本时返回 `BODY_UNAVAILABLE`。
+- `tools list` 的百炼工具说明与当前确定性端点对齐：搜索只发现候选，严格抓取支持 HTML、纯文本和文本型 PDF。
 
 ## 2.1.0 更新说明
 

@@ -1,0 +1,5 @@
+node_modules/
+frontend/build/
+cloudcc-agentcici.config.json
+cloudcc-cli.config.json
+.cloudcc-cache.json

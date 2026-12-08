@@ -1,13 +1,13 @@
 ---
 name: cc-aidev-agentcici-expert
 metadata:
-  version: "2.1.0"
-description: 使用开发者密钥管理 AgentCiCi 组织内智能体、技能、知识库和 MCP 服务，发现并读取 MCP 工具后关联智能体；指导第三方 Web AI 应用开发、CloudCC 自定义对象与自定义类开发、站点与脚本菜单集成，并将前端产物、原生智能体包和技能包整理为发布申请 ZIP 并提交到已部署的接收接口。用于平台资源管理、应用开发与申请包准备；自动安装须先核对服务端能力。
+  version: "2.2.0"
+description: 使用开发者密钥管理 AgentCiCi 组织内智能体、技能、知识库和 MCP 服务，发现并读取 MCP 工具后关联智能体；指导第三方 Web AI 应用开发、CloudCC 自定义对象与自定义类开发、站点、脚本菜单和移动端页面/详情入口集成，并将前端产物、原生智能体包和技能包整理为发布申请 ZIP 并提交到已部署的接收接口。用于平台资源管理、应用开发与申请包准备；自动安装须先核对服务端能力。
 ---
 
 # AgentCiCi 平台管理
 
-当前技能版本为 `2.1.0`。
+当前技能版本为 `2.2.0`。
 
 本 Skill 同时服务两个阶段：设计阶段先理解模块职责与边界，实施阶段再调用明确的管理 API。不要在不了解现有资源的情况下直接写入。
 
@@ -26,7 +26,7 @@ description: 使用开发者密钥管理 AgentCiCi 组织内智能体、技能�
 
 新建或接手 AI 应用项目时，必须先按 [项目规则入口](references/application-manifest.md#项目规则入口) 在项目根目录读取或补建 `AGENTS.md`，再进入需求与设计。只有旧 `CLAUDE.md`（含 `Claude.md` 等大小写写法）时，创建 `AGENTS.md` 并用相对 Markdown 链接索引旧规则，保留原文件内容。
 
-创建或继续开发AI应用时，先读 [AI App七阶段开发流程](references/development-workflow.md)，按需求讨论、凭据校验、实现设计、开发、本地联调、打包发布、CRM 菜单系统功能测试推进。每个应用在自身docs中保存需求、设计与测试记录。资源范围含Web、对象/字段、自定义类、智能体、技能、知识库和MCP工具，按业务需要创建并关联；安装协议亦对齐现有触发器、定时类和验证规则能力；触发器默认禁用、定时类不自动创建调度，按目标安装器能力验收。开发凭据、测试密钥及缓存仅保存在本机私密配置中。CRM系统测试限当前用户桌面业务流程，不默认多用户、多角色或移动端测试。
+创建或继续开发AI应用时，先读 [AI App七阶段开发流程](references/development-workflow.md)，按需求讨论、凭据校验、实现设计、开发、本地联调、打包发布、CRM 菜单系统功能测试推进。每个应用在自身docs中保存需求、设计与测试记录。资源范围含Web、对象/字段、自定义类、智能体、技能、知识库和MCP工具，按业务需要创建并关联；安装协议亦对齐现有触发器、定时类和验证规则能力；触发器默认禁用、定时类不自动创建调度，按目标安装器能力验收。开发凭据、测试密钥及缓存仅保存在本机私密配置中。CRM系统测试默认限当前用户桌面业务流程；用户明确要求移动集成时增加相应移动验收，不默认多用户或多角色测试。
 
 ### CRM 应用开工前验证开发凭据
 
@@ -47,6 +47,10 @@ CRM 内嵌应用接入智能体时，默认在 `application.json` 显式设 `age
 普通对话的授权和计费由后端按 API Key 所属 AgentCiCi 租户处理。应用不得自行生成 `crmwb_` 身份、指定收费租户或复制官方应用专用认证流程。
 
 官方 CRM 专用会话保留 CRM 业务隔离身份，通过开户保存的 CRM orgId → AgentCiCi companyId 映射解析正式资源租户。授权、模型配置、语音和模型 Credits 均归正式租户；映射缺失必须明确报错，不能回退到独立赠送额度。验收核对实际用量事件及结算租户，不能只看页面可打开或请求成功。
+
+## 移动端页面与入口集成
+
+用户要求移动端自定义页面、SDK内嵌、移动菜单或记录详情入口时，先读[移动页面承载与应用嵌入](references/mobile-embedded.md)，配置菜单/详情按钮再读[移动入口配置](references/mobile-entry-configuration.md)。先核对目标环境、已安装应用与平台能力；高代码页面/组件通过CloudCC专用CLI创建发布，菜单/按钮/移动设置通过MetadataService计划与回读。SDK负责组织runtime、换票和记录上下文，容器不复制认证、不打包widget。提供无凭据的[完整移动承载工程](assets/mobile-embedded/package.json)，包含组件入口、Web Component注册脚本、SDK加载器、应用配置及构建依赖；按移动指南先CLI创建组件，再合并模板。默认桌面工作不自动增加移动资源或真机验收。
 
 ## CloudCC 资源开发前置要求
 
@@ -77,7 +81,7 @@ cloudcc doc fields devguide
 
 ## 第三方 Web 应用开发规范
 
-应用使用原生 Web（HTML、CSS、JavaScript）开发，交付可部署的静态前端。 **AI 应用 UI 不得使用或依赖 CloudCC CRM 自定义页面（customPage/VisualPage）和自定义组件（pagecomponent/customComponent）。** 所有页面、表单、列表及交互均在 Web 前端中实现，通过本技能规定的宿主 SDK 以 iframe 或 Shadow DOM 挂载。菜单、按钮只负责调用 SDK 启动 Web，不跳转 injectionComponent 等自定义页面路由；业务按需采用两条调用链，可在同一应用中组合：
+应用使用原生 Web（HTML、CSS、JavaScript）开发，交付可部署的静态前端；页面、表单、列表及业务交互在 Web 中实现。默认菜单、按钮通过宿主 SDK 以 iframe 或 Shadow DOM 挂载，不创建 CRM 原生页面来重写应用 UI。用户明确要求移动嵌入时，允许 Lightning customPage/pagecomponent 仅作 SDK 薄容器，按下述移动集成流程开发；该例外不扩展到 VisualPage/customComponent，也不代表应用包能自动安装这些资源。业务按需采用两条调用链，可在同一应用中组合：
 
 - **Web → 自定义类 → 自定义对象**：由 CloudCC 提供数据存储、业务逻辑和权限校验。
 - **Web → Agent（智能体）**：通过宿主 SDK 获取运行上下文，调用已发布智能体的运行 OpenAPI；按 [运行接口规范](references/agent-runtime-openapi.md) 处理鉴权、会话与流式响应。
@@ -140,6 +144,10 @@ script.src = url.href;
 - 环境变量方式仍可用，必须同时设置 AGENTCICI_BASE_URL、AGENTCICI_CLIENT_ID、AGENTCICI_CLIENT_SECRET；优先于保存身份，禁止混合两组身份字段。
 - 用户未提供登录信息时先检查保存状态；缺少时引导复制，不要求每次重新提供密钥。
 - 管理 OpenAPI 不使用 Keycloak，也不接受单智能体运行 API Key。Secret 和 Base64 原文均按凭据处理，不写日志。
+
+## DevAutopilot 机器开发者入驻
+
+机器开发者按职责分三步加入（INT-045）：在 AgentCiCi「机器用户」新建第三方应用机器用户并选择「Semattice 业务数据读写」范围；在 Semattice 成员管理分配「DevAutopilot 全栈开发者」角色；在 DevAutopilot 资源池设置实例上限与是否参与调度。这些操作需要 HUMAN 管理员会话，不可用本技能的开发者 Token 冒充。失败重试、凭据和实例配置见 [开发者入驻](references/devautopilot-developer-onboarding.md)。
 
 ## 选择模块
 

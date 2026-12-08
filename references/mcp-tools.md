@@ -6,11 +6,23 @@ MCP 服务是 AgentCiCi 连接外部工具能力的服务配置。一个服务�
 
 - 优先使用远程 `streamableHttp` 传输和 HTTPS URL。
 - `name`、`description` 应说明业务系统和能力范围，不用模糊的“工具一”。
-- `headers` 可能含敏感值，只有用户明确提供时才写入，不在回答中回显。
+- `headers` 只保存非敏感业务头；认证信息必须写入专用凭据字段。
 - `timeoutSeconds` 应按外部服务延迟设置；默认 60 秒。
 - `enabled=false` 会停止该服务进入运行时工具集合。
 - `clientSecret` 只在创建或轮换时发送；响应只返回 `clientSecretConfigured`。
 - `discover` 会连接 MCP 服务并刷新工具缓存；`tools` 只读取缓存。工具由 MCP 服务提供，不能在平台单独创建或编辑；本技能负责服务配置、发现和关联；工具实际执行通过已关联的智能体进行业务联调，不杜撰直接调用工具的管理命令。
+
+## 静态 Bearer 凭据
+
+平台管理接口支持 `authType: "STATIC_BEARER"`，写入时通过 `staticCredential` 提交 Bearer 凭据。该字段只写，服务端使用 AES-GCM 加密保存；读取 MCP 服务时只返回 `staticCredentialConfigured` 和 `credentialVersion`。更新时省略或留空 `staticCredential` 表示保留原凭据。
+
+`headers` 只用于非敏感业务请求头。不得通过它提交 `Authorization`、`Proxy-Authorization`、`Cookie`、`Set-Cookie`、`X-API-Key`、`API-Key`、`X-Auth-Token`、`X-Access-Token` 或 `Access-Token`。
+
+## 企业商业数据预置接入
+
+组织管理员在 AgentCiCi 的“工具 → 第三方数据”配置企业商业数据预置项。尚未更新界面的环境仍从“工具 → MCP 服务器”进入。首次配置填写当前组织自有 API Key，平台验证必需工具后进入 `MCP_READY`；随后安装“企业尽调”托管技能，成功后进入 `READY`。该技能不会全局自动安装。
+
+托管技能与 MCP 工具按 `company_id + skill_version_id + tool_name + mcp_server_id` 显式绑定。运行时必须使用这条绑定，不得按同名工具跨服务器猜测；连接停用、验证失败或绑定不唯一时拒绝调用。技能安装完成后仍需在智能体构建器中按业务需要显式关联技能和工具。
 
 ## 管理 API
 

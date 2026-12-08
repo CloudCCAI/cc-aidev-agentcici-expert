@@ -213,7 +213,7 @@ def resource_path(module: str) -> str:
 
 
 SKILL_FIELDS = "skillCode name description enabled promptFragment draftSpecText toolWhitelist kbWhitelist handoffRule outputContract runtimeApis riskLevel changeLog".split()
-MCP_FIELDS = "name description transportType url headers timeoutSeconds enabled authType tokenUrl clientId clientSecret tokenAudience tokenScopes".split()
+MCP_FIELDS = "name description transportType url headers timeoutSeconds enabled authType tokenUrl clientId clientSecret tokenAudience tokenScopes staticCredential".split()
 
 
 def execute(client, args):

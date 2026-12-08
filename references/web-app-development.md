@@ -2,7 +2,7 @@
 
 ## UI技术边界
 
-本技能开发或迁移的AI应用全部使用原生HTML/CSS/JavaScript静态Web前端。禁止使用、创建或依赖CRM自定义页面customPage/VisualPage、自定义组件pagecomponent/customComponent承载UI。页面、表单、列表、编辑器及交互统一在Web实现；按宿主SDK的iframe或Shadow DOM协议挂载。CRM菜单/按钮仅使用SDK启动入口，不跳转injectionComponent等原生自定义页面路由。旧应用若存在这类依赖，迁移时改为标准Web入口，不把手工预装页面或组件留给安装者。
+本技能开发或迁移的AI应用使用原生HTML/CSS/JavaScript静态Web前端，页面、表单、列表、编辑器及业务交互统一在Web实现，默认按宿主SDK的iframe或Shadow DOM协议挂载。用户明确要求移动集成时，允许Lightning customPage/pagecomponent作为只负责SDK加载与生命周期的薄容器，按[移动嵌入流程](mobile-embedded.md)开发并单列部署/配置步骤；不把业务UI搬进CRM组件，不扩展到VisualPage/customComponent。普通桌面应用仍使用标准SDK入口，不自动增加原生页面依赖。
 
 
 开发前必须先读 [CloudCC CRM Web UI 规范](crm-web-ui.md)，统一视觉变量、紧凑工具栏、列表密度、表单与弹窗样式，并按其桌面验收流程核查；不要让 AI App 在 CRM 中呈现另一套产品外观。

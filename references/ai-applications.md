@@ -54,7 +54,7 @@ connectedApplications是可选布尔开关，缺省为true，转换为requiresCo
 
 ## CloudCC 业务资源交付
 
-第三方应用以一个 Web 应用为主体，UI不使用或依赖CRM自定义页面和自定义组件；旧菜单中的injectionComponent等自定义页面入口必须改为标准SDK Web挂载入口。需要存储时提供自定义对象及字段定义，需要业务逻辑时提供自定义类源码；Web 按 [调用规范](web-app-development.md#web-调用自定义类) 请求类，由类操作对象。明确每项资源的 API Name 和依赖顺序，对象先于字段、依赖资源先于调用它们的类；内部 ID 由安装 org 解析，业务数据与凭据不打包。
+第三方应用以一个 Web 应用为主体，业务 UI 通过标准 SDK 挂载。用户明确要求移动嵌入时，可按[移动集成指南](mobile-embedded.md)另行配置 customPage/pagecomponent 薄容器；当前包资源类型不因此增加页面、组件或移动设置的自动安装能力，须核对安装器并单列交付步骤。需要存储时提供自定义对象及字段定义，需要业务逻辑时提供自定义类源码；Web 按 [调用规范](web-app-development.md#web-调用自定义类) 请求类，由类操作对象。明确每项资源的 API Name 和依赖顺序，对象先于字段、依赖资源先于调用它们的类；内部 ID 由安装 org 解析，业务数据与凭据不打包。
 
 上文 `formatVersion=1` 和常用 `package` 命令描述现有 Web/AI 资源流程，不能据此声称已经打包业务资源。业务资源使用外层 `formatVersion=2`、`cloudccResources` 声明及 `installationManifest.schemaVersion=2`。执行前核对打包工具、发布接收端和 setup-svc 是否实际支持；技能打包器现支持从源清单cloudccResources读取object/field/class/trigger/timer/validationRule，写入v2包并验证资源白名单、路径、依赖和摘要；定义须遵循安装器允许的字段，不直接打包MetadataService plan或源org ID。服务端或setup-svc缺少支持时明确列出阻塞，不静默忽略资源。
 
