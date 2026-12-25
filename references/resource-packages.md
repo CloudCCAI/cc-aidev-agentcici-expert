@@ -14,6 +14,12 @@
 
 已有技能 CRUD 见 [skills.md](skills.md)。后台 POST `/skills/{id}/exports` 创建导出，随后 GET `/skills/exports/{exportId}/download` 下载；未发布草稿导出需要明确选择 allowDraft。后台 POST `/skills/imports` 上传 multipart file，预览后 POST `/skills/imports/{importId}/create` 创建。平台支持的上传包格式以实际预览结果为准；不要将任意 SKILL.md ZIP 声称为已验证可导入。
 
+同一组织和操作者在预览有效期内再次确认相同导入任务，会返回首次创建的技能。需要修改导入选项时请重新预览。向量检索遇到限流或依赖异常时，保留失败状态并提示稍后重试。
+
+自 AgentCiCi 2.8.129 开发版起，后台导出、下载、导入预览与创建均须组织管理员权限。预览或导出后 15 分钟内，使用同一组织、同一操作成员继续。到期或更换身份后应重新生成，旧版本进程内的临时任务需要重新发起。导入 ZIP 压缩前后各限 5 MiB，文件名不得重复。开发者接口仍由服务端校验原有授权范围并直接返回文件，不应将临时任务 ID 交给其他用户使用。
+
+浏览器直连开发者接口或 CloudCC SSO 时，部署方须显式允许业务来源，通配符不受支持。服务端调用沿用原有认证。普通智能体、知识库和技能列表查询成功后异步记录访问日志，写操作与授权拒绝保留同步记录。依赖不可用时向调用者报告失败，避免把查询失败当成空资源继续打包。
+
 导出标准格式为 universal-skill-package@1.0，包含 manifest.json、SKILL.md、cici-skill.md、prompt.md、contract.json、resources.json 等。应用打包工具要求此标准导出格式，保留完整原包。后台技能绑定通过 GET/PUT `/skills/agents/{agentId}/bindings`；管理 CRUD 并不涵盖此接口。智能体关联技能已支持管理 CLI，见 agents.md；导出下载使用下述开发者接口，导入仍使用已登录后台界面。
 
 ## 知识库

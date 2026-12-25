@@ -194,7 +194,7 @@ CloudCC 菜单、按钮和浮动入口统一加载目标服务提供的 `sdk/age
 
 ## 公共SDK负责的CRM嵌入行为（应用验收边界）
 
-以下是公共SDK的职责，用于应用验收；应用不复制这些DOM、消息和生命周期实现。默认菜单由打包器生成SDK启动脚本，旧menu清单才使用 `assets/application-menu.js` 兼容模板。当前菜单的内容锚点仍默认依赖 `.console-right-content`，需核验目标 CRM 页面，不能把它当成通用契约；其他入口的固定锚点及尚未完成的参数传递见[其他入口的 DOM 依赖与当前边界](application-manifest.md#其他入口的-dom-依赖与当前边界)。SDK 保留 CRM 节点并管理自己的外壳和占位。iframe 允许 clipboard-write，宽度100%，高度依据容器高度与视口剩余空间取较小值。
+以下是公共SDK的职责，用于应用验收；应用不复制这些DOM、消息和生命周期实现。默认菜单由打包器生成SDK启动脚本，旧menu清单才使用 `assets/application-menu.js` 兼容模板。当前菜单的内容锚点仍默认依赖 `.console-right-content`，需核验目标 CRM 页面，不能把它当成通用契约；其他入口的固定锚点及尚未完成的参数传递见[其他入口的 DOM 依赖与当前边界](application-manifest.md#其他入口的-dom-依赖与当前边界)。SDK 保留 CRM 节点并管理自己的外壳和占位。iframe 宽度100%，高度依据容器高度与视口剩余空间取较小值。
 
 - 使用 `window.AgentCiCiAppEmbed.destroy()` 销毁上一个实例，再创建本次实例，所有应用采用同一宿主实例入口。
 - 先获取 runtime 配置，再创建 iframe；postMessage 继续校验来源窗口、精确 origin、协议版本和 requestId，凭据不进入 URL。
@@ -212,6 +212,14 @@ CloudCC 菜单、按钮和浮动入口统一加载目标服务提供的 `sdk/age
 普通页面继续使用上述协议，context 额外提供 display、pageContext；存在连接应用时附加 cloudccContext。业务关闭方式、宿主层级和 CloudCC SSO 票据参数必须由各应用的 host 清单声明，公共 SDK 只执行通用协议，不识别具体 appCode、业务路由或票据前缀。Shadow DOM 应用通过 register 挂载，原生 Web 页面可使用 iframe，无需增加嵌入构建。SDK 已实现不代表目标环境已部署；不得在菜单里嵌入真实密钥。
 
 应用版本「安装内容」的四层入口配置按 CRM 资源、触发入口、展示位置、渲染方式填写。每个入口保存自己的 renderConfig：renderer 为 iframe 或 shadow-dom，entryUrl/entryPath 为入口地址，positions 为有序多选（第一项默认），并包含 closeBehavior 与 hostLayer。setup-svc 保存快照，按 steps 创建对应 CRM 资源并保留资源 ID；思思快捷菜单从已安装菜单的真实 ID 生成。CRM 启动脚本加载固定 agentcici-app@1.1.0.js 后传 appCode 和 launcherId。
+
+### 屏幕共享与音轨验收
+
+`agentcici-app@1.1.0.js` 的 2026-12-16 热更新保留原文件名。宿主 SDK 创建的所有应用 iframe 统一使用 `allow="clipboard-write; microphone; display-capture"`，无需应用白名单或清单开关。目标环境更新后，整页刷新 CRM 再打开应用，检查实际 iframe 的 `allow` 属性。仅重开面板可能复用旧 SDK。
+
+1. 确认页面处于安全上下文，且上层页面的 `Permissions-Policy` 允许屏幕采集。应用在用户点击时调用 `navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })`，由用户在浏览器中选择共享来源并授权。SDK 不会自动录音。用户拒绝或取消共享时，应用应提示未采集电脑声音。
+2. 电脑声音取决于系统、浏览器、所选来源及用户是否勾选共享音频。检查返回流的 `getAudioTracks().length`，未取得音轨时明确提示。弹出选择框只说明已进入授权流程。
+3. 双音源验收时，应用还需单独申请麦克风权限并混音。分别播放电脑音频和对着麦克风说话，回放确认两路都能听到。停止、取消或关闭时释放已获取的音视频轨道。
 
 ### CRM 租户归属验收
 

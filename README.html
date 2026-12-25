@@ -19,7 +19,7 @@
 </head>
 <body><main>
   <h1>AgentCiCi 开发与管理 Skill</h1>
-  <section class="summary"><strong>阅读摘要</strong><p>这是一个给 Codex 等 AI 智能体使用的 Skill。用户不需要手动运行管理脚本，只需要用自然语言说明目标。当前版本为 <code>2.2.0</code>。</p></section>
+  <section class="summary"><strong>阅读摘要</strong><p>这是一个给 Codex 等 AI 智能体使用的 Skill。用户不需要手动运行管理脚本，只需要用自然语言说明目标。当前版本为 <code>2.2.6</code>。</p></section>
   <p>AI应用开发只在 <code>applications/&lt;appCode&gt;/</code> 进行，不需要平台backend/frontend/deploy源码。每个应用独立维护清单、源码与发布产物；CloudCC资源集中在 <code>cloudcc/</code>，类为 <code>cloudcc/backend/classes/</code>。项目根目录共用配置和CRM缓存，适配器临时链接后在应用cloudcc工程内操作，不创建根backend映射。<a href="references/application-manifest.md#项目与多应用目录">查看目录规则</a>。已有项目保留其结构，不自动迁移。</p>
   <p><a href="references/development-workflow.md">AI App七阶段流程</a>涵盖Web、对象/字段、自定义类，以及智能体、技能、知识库和MCP关联；AgentCiCi与CRM开发凭据分别配置。知识库开发者管理与组织应用发布需部署对应后端并授予scope。</p>
   <p>Web 使用原生 HTML、CSS、JavaScript；业务按需采用 Web → 自定义类 → 自定义对象、Web → Agent（智能体）两条调用链。</p>
@@ -28,8 +28,14 @@
     <li><a href="#web">AI Web 应用</a></li><li><a href="#release">发布申请</a></li><li><a href="#principles">操作原则</a></li>
   </ul></nav>
 
-  <h2>2.2.0 更新说明</h2><p>新增<a href="assets/mobile-embedded/package.json">完整移动承载工程</a>，含组件入口、Web Component注册、无应用默认值的配置、配套依赖及构建脚本。CLI先创建组件，再合并模板；通过appCode/sdkUrl接入不同应用，不带固定域名或组织物理ID。</p>
-  <h2>2.1.9 更新说明</h2><p>新增<a href="references/mobile-embedded.md">移动嵌入指南</a>和<a href="references/mobile-entry-configuration.md">移动入口配置</a>，涵盖页面/组件、SDK上下文、移动菜单和详情按钮，提供无凭据承载模板。仅在用户明确要求时允许移动页面薄容器；业务UI仍为独立Web，明确布局分配与安装器边界。</p>
+  <h2>2.2.6 更新说明</h2><p><a href="references/agent-runtime-openapi.md#异步文件转写">异步文件转写</a>支持单文件 200 MiB，新任务处理时限调整为 3 小时（含排队）。客户网关请求体上限建议至少 210 MiB。</p>
+  <h2>2.2.5 更新说明</h2><p>新增<a href="references/agent-runtime-openapi.md#异步文件转写">异步文件转写</a>的运行 Key 鉴权、录音上传、任务恢复和分段结果说明。</p>
+  <h2>2.2.4 更新说明</h2><p>公共宿主 SDK 1.1.0 在 2026-12-16 的热更新中为所有应用 iframe 增加了屏幕共享权限委派。目标环境更新后，整页刷新 CRM 再打开应用。用户仍需在浏览器中选择共享来源并授权。详见<a href="references/web-app-development.md#屏幕共享与音轨验收">屏幕共享与音轨验收</a>。</p>
+  <h2>2.2.3 更新说明</h2><p>同一组织和操作者在预览有效期内再次确认相同导入任务，会返回首次创建的技能。需要修改导入选项时请重新预览。向量检索遇到限流或依赖异常时，保留失败状态并提示稍后重试。</p>
+  <h2>2.2.2 更新说明</h2><p>适用于 AgentCiCi 2.8.129 开发版本。技能导入预览与导出下载限定同组织、同操作成员，有效期 15 分钟。开发者管理接口保留原路径和权限范围。浏览器跨域访问需要部署方显式配置来源。</p>
+  <h2>2.2.1 更新说明</h2><p>确定性来源发现统一识别上游明确来源类型及经过审计的官方域名；一手来源只代表发布主体身份，不代表正文事实已核验。<code>providerUsage</code> 同时披露平台实际请求数和计费口径：百炼按平台请求次数计费，不依赖 Token usage；其他供应商不套用百炼口径。</p>
+  <h2>2.2.0 更新说明</h2><p>确定性来源发现按实际缺口补充搜索。响应通过 <code>queryAttempts</code> 披露每次搜索的用途和新增候选数，通过 <code>searchStopReason</code> 说明达标、预算到期、无可用查询或连续无新增等停止原因；诊断不包含完整查询文本。</p><p>新增<a href="assets/mobile-embedded/package.json">完整移动承载工程</a>，含组件入口、Web Component注册、无应用默认值的配置、配套依赖及构建脚本。CLI先创建组件，再合并模板；通过appCode/sdkUrl接入不同应用，不带固定域名或组织物理ID。</p>
+  <h2>2.1.9 更新说明</h2><p>明确确定性联网接口的候选上限、聚合诊断与抓取失败语义。<code>/web/discover</code> 的 <code>maxResults</code> 是最终返回上限；<code>/web/fetch</code> 保留整批截止前完成的页面，并区分临时与永久 HTTP 失败是否建议重试。</p><p>新增<a href="references/mobile-embedded.md">移动嵌入指南</a>和<a href="references/mobile-entry-configuration.md">移动入口配置</a>，涵盖页面/组件、SDK上下文、移动菜单和详情按钮，提供无凭据承载模板。仅在用户明确要求时允许移动页面薄容器；业务UI仍为独立Web，明确布局分配与安装器边界。</p>
   <h2>2.1.8 更新说明</h2><p>Agent API Key 改为按调用方复用机器用户：新增 <code>callerCode</code>、<code>callerName</code>、<code>grantRun</code>；省略身份参数时复用智能体默认调用身份，不再每个 Key 新建机器用户。CRM 应用安装建议传 <code>callerCode: cloudcc-app.&lt;appCode&gt;</code>。</p>
   <h2>2.1.7 更新说明</h2><p>撤销 Agent API Key 后，平台会自动暂停已无其他有效 Key 或执行绑定的自动创建运行身份，同用途再次签 Key 时自动恢复；管理员手动暂停的身份不会被恢复。</p>
   <h2>2.1.6 更新说明</h2><p>AgentCiCi 机器用户业务用途「第三方应用集成」更名为「独立应用集成」，机器类型显示为「独立应用用户」；模板代码、凭据模式、令牌受众与 Semattice 业务数据读写范围不变，机器开发者入驻步骤同步改用新名称。</p>

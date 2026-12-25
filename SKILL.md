@@ -1,13 +1,13 @@
 ---
 name: cc-aidev-agentcici-expert
 metadata:
-  version: "2.2.0"
+  version: "2.2.6"
 description: 使用开发者密钥管理 AgentCiCi 组织内智能体、技能、知识库和 MCP 服务，发现并读取 MCP 工具后关联智能体；指导第三方 Web AI 应用开发、CloudCC 自定义对象与自定义类开发、站点、脚本菜单和移动端页面/详情入口集成，并将前端产物、原生智能体包和技能包整理为发布申请 ZIP 并提交到已部署的接收接口。用于平台资源管理、应用开发与申请包准备；自动安装须先核对服务端能力。
 ---
 
 # AgentCiCi 平台管理
 
-当前技能版本为 `2.2.0`。
+当前技能版本为 `2.2.6`。
 
 本 Skill 同时服务两个阶段：设计阶段先理解模块职责与边界，实施阶段再调用明确的管理 API。不要在不了解现有资源的情况下直接写入。
 
@@ -156,6 +156,8 @@ script.src = url.href;
 - 智能体设计、CRUD、关联资源或编译发布：先读 [references/agents.md](references/agents.md)，实施时运行 `scripts/agentcici_manage.py agents ...`。
 - 创建或撤销智能体运行密钥：先读 [智能体密钥管理](references/agents.md#运行-api-key-管理)，使用 `agents create-api-key` / `agents revoke-api-key`；明文 Key 只保存到指定私密文件，不回显或打包。
 - 应用需要语音通话、音色选择或AI回答朗读：读 [语音通话与朗读接入指南](references/voice-call.md)。在线加载SDK1.0.0并检查supportsVoiceSelection能力，实际script请求追加运行时时间戳；通过listVoices/setVoice/synthesize共用音色，普通聊天流式朗读由应用管理队列和PCM播放，复用短期身份而非逐段换票。仅朗读不申请麦克风、不启动通话；SDK源码不合并进应用JS。
+- 应用需要共享屏幕或采集电脑声音时，先核对[屏幕共享与音轨验收](references/web-app-development.md#屏幕共享与音轨验收)，区分宿主权限委派、用户授权和实际录音结果。
+- 应用导入已有音视频时，读[异步文件转写](references/agent-runtime-openapi.md#异步文件转写)，保存任务 ID 并按需恢复查询。
 - 应用需要麦克风语音转文字：读 [实时语音输入指南](references/voice-input.md)，复用宿主运行身份申请短期凭证，再按 WebSocket 协议发送 PCM；按需实现，不要求所有应用增加语音。
 - 调用已发布智能体：读 [references/agent-runtime-openapi.md](references/agent-runtime-openapi.md)。这套运行 API 使用 Agent API Key，不使用开发者密钥。
 - 技能设计、CRUD 或编译发布：先读 [references/skills.md](references/skills.md)，实施时运行 `scripts/agentcici_manage.py skills ...`。

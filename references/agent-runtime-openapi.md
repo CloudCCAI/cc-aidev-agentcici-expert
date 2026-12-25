@@ -89,11 +89,13 @@ curl -X POST "${AGENTCICI_API_BASE%/}/chat-messages" \
 | 推荐问题 | `GET /messages/{messageId}/suggested` |
 | 上传文件 | `POST /files/upload` |
 | 导入远程文件 | `POST /files/import` |
+| 提交录音转写 | `POST /audio/transcriptions` |
+| 查询转写任务 | `GET /audio/transcriptions/{taskId}` |
 | 申请语音凭证 | `POST /voice-sessions?scene=voice-asr` |
 
-`POST /web/discover` 只返回搜索候选，不抓取正文；请求可包含 `query`、`context`、`maxResults`（1–50）、`maxSearchRequests`（1–5）和 `totalTimeoutMs`。`context` 可为字符串或 JSON 对象，对象会序列化为结构化搜索背景；它不得包含密钥、Token等秘密，序列化后最多8000字符，数组、数字等其他类型返回400。
+`POST /web/discover` 只返回搜索候选，不抓取正文；请求可包含 `query`、`context`、`maxResults`（1–50）、`maxSearchRequests`（1–5）和 `totalTimeoutMs`。`maxResults` 是多次搜索合并、去重后的最终 `sources` 返回上限；当内部候选池更大时，可选诊断 `candidatePoolSize` 给出截断前数量，`returnedSourcesTruncated=true`。需要多次搜索时，服务端根据当前缺少的一手来源、反向材料、独立域名或候选数量选择下一查询；`queryAttempts` 只披露顺序、用途、是否成功和新增候选数，不返回完整查询文本，`searchStopReason` 说明达到发现门槛、查询/时间预算耗尽、无可用补搜或连续无新增等停止原因。一手来源由上游明确类型或平台审计过的官方域名保守识别，只表示发布主体身份，不表示正文事实或材料冲突已经核验。`providerUsage.platformSearchRequests` 是平台实际发出的供应商请求数；百炼按请求次数计费时，`billingBasis=PLATFORM_REQUEST`、`billableRequestCount` 等于该请求数且 `billingCountComplete=true`，即使 Token usage 缺失也成立；其他供应商没有已确认计费契约时不会套用此口径。`context` 可为字符串或 JSON 对象，对象会序列化为结构化搜索背景；它不得包含密钥、Token等秘密，序列化后最多8000字符，数组、数字等其他类型返回400。
 
-`POST /web/fetch` 接受 `urls`（1–8个）、`concurrency`（1–4）、`timeoutPerUrlMs`、`maxContentCharsPerUrl` 与 `totalTimeoutMs`，只做严格公共 HTTP/HTTPS 读取，不调用模型或发现新 URL。支持 HTML、纯文本和可提取正文的 PDF；扫描型 PDF 不做 OCR，正文不足时返回 `BODY_UNAVAILABLE`。结果逐 URL 返回最终地址、跳转链、HTTP状态、内容类型、首字节和总耗时、正文/哈希或明确失败阶段；整轮截止时取消未完成子任务并保留已完成结果。两者使用运行 Key 的 `chat` scope、分钟/日调用额度，并要求智能体当前分别绑定 `managed_web_search` 或 `managed_web_extract`。
+`POST /web/fetch` 接受 `urls`（1–8个）、`concurrency`（1–4）、`timeoutPerUrlMs`、`maxContentCharsPerUrl` 与 `totalTimeoutMs`，只做严格公共 HTTP/HTTPS 读取，不调用模型或发现新 URL。支持 HTML、纯文本和可提取正文的 PDF；扫描型 PDF 不做 OCR，正文不足时返回 `BODY_UNAVAILABLE`。结果逐 URL 返回最终地址、跳转链、HTTP状态、内容类型、首字节和总耗时、正文/哈希或明确失败阶段；每个去重后的 URL 只出现在 `sources` 或 `failedSources` 之一，并在各自数组中保持输入顺序。整轮截止时取消未完成子任务并保留截止前已经完成的结果。失败项的 `retryable` 仅表示重新发起一次新请求可能有意义：408、425、429、500、502、503、504 及网络/首字节/正文超时为 `true`，确定的 404、内容类型或正文问题、取消为 `false`；接口本身不自动重试。两者使用运行 Key 的 `chat` scope、分钟/日调用额度，并要求智能体当前分别绑定 `managed_web_search` 或 `managed_web_extract`。
 
 上传接口返回文件 `id` 后，在 `chat-messages.files[].upload_file_id` 中引用。文件类型、大小、模型能力或解析失败都应作为明确错误处理，不要静默忽略附件。
 
@@ -127,3 +129,34 @@ curl -X POST "${AGENTCICI_API_BASE%/}/chat-messages" \
 应用需要麦克风转文字时，读取[语音接入指南](voice-input.md)，按宿主身份刷新、audio权限、短期凭证与WebSocket握手接入；指南包含音频格式、转写拼接、停止清理和接入验收。语音只产生文字，发送智能体继续使用本教程的chat-messages。
 
 持续语音问答、平台播报和插话优先使用[通用持续通话SDK](voice-call.md)，由SDK组合ASR、chat-messages与voice-speech；对照其中的权限、会话、停止和合成契约，不把转写自动当成一次聊天。
+
+## 异步文件转写
+
+适用于已部署异步转写接口和配套迁移的版本。旧版只有实时语音凭证时，先确认目标环境的运行 API 版本与 file-asr 模型配置。导入已有音视频无需按实时速率推流。运行 Key 要有 audio 权限。以下 headers 是当前运行身份的请求头，包含 Authorization，CRM Key 每次还要带最新 X-Cloudcc-Access-Token 和 X-Cloudcc-Base-Url。上传时由浏览器设置 multipart 边界。
+
+```js
+async function submitRecording(context, headers, file, requestKey) {
+  const body = new FormData();
+  body.append("file", file);
+  const base = context.apiBase.replace(/\/$/, "");
+  const uploadHeaders = new Headers(headers);
+  uploadHeaders.delete("Content-Type");
+  uploadHeaders.set("Idempotency-Key", requestKey);
+  const response = await fetch(base + "/audio/transcriptions", {
+    method: "POST", headers: uploadHeaders, body
+  });
+  if (!response.ok) throw new Error("上传失败 " + response.status);
+  return response.json();
+}
+
+async function readRecording(context, headers, taskId) {
+  const base = context.apiBase.replace(/\/$/, "");
+  const response = await fetch(base + "/audio/transcriptions/" + encodeURIComponent(taskId), { headers });
+  if (!response.ok) throw new Error("查询失败 " + response.status);
+  return response.json();
+}
+```
+
+- 单文件最多 200 MiB（209715200 字节），上传网关请求体上限建议至少 210 MiB，支持 mp3、wav、m4a、mp4 等。提交前为本次上传生成并保存随机请求键（最多 128 字符），网络重试沿用原键。同键不同内容返回 409。
+- HTTP 202 返回 taskId 和 status。保存 taskId 到业务记录，重开时复用同一运行凭据和调用身份查询。非 CRM Key 按执行成员隔离，应用服务端还须校验最终用户对业务记录的权限。
+- QUEUED 和 PROCESSING 每 5–10 秒查询一次，429 退避，离开页面停止轮询。SUCCEEDED 读取 transcript 的 text、speakerId、speakerName、startMs 和 endMs，毫秒时间可为空。FAILED 展示 error.code 和 error.message 并停止查询。新任务从受理起最多处理 3 小时（含排队），终态保留 24 小时，找不到、无权查看或已过期返回 404。模型支持的录音时长及语种由目标环境决定。
