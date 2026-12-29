@@ -1,5 +1,11 @@
 # 单智能体运行 OpenAPI 教程
 
+## 独立语音电话（仅适用于已部署 TASK-free-call 的平台）
+
+语音 SDK 的 transport 按轮 POST 到 `${apiBase}/chat-messages/free-call`，使用与普通对话相同的运行身份、CRM 鉴权和流式事件。平台配置 `cici.openapi.free-call-agents` 为允许的组织 ID/智能体 ID 组合，多项以英文逗号分隔，默认关闭。需要 chat 和 audio 权限。
+
+传 query、user、responseMode=streaming，首轮省略 conversationId，接收 task_started 返回的 conversation_id 后仅在本通使用。结束丢弃 ID。平台照常保存消息，模型只接收本通最近 20 条历史及本轮输入，跳过导师提示、知识、技能、工具和跨会话记忆。不可带文件、知识库 ID 或技能。旧平台或未启用时停止通话，不回退到普通对话。
+
 ## 与管理 OpenAPI 的区别
 
 运行 OpenAPI 用于让外部应用与一个已发布智能体对话、维护会话和上传文件。它使用该智能体自己的 Agent API Key：`Authorization: Bearer <AGENTCICI_API_KEY>`。开发者管理 Token 不能调用运行 API，Agent API Key 也不能管理平台资产。
